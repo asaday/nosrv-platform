@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings · nosrv Platform</title>
+    <link rel="icon" href="/_platform/ui/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/_platform/ui/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-products">
+        <a class="brand" href="/_platform/ui/" aria-label="nosrv home">
+          <span class="brand-name">nosrv</span><span class="brand-product">Platform</span>
+        </a>
+      </div>
+      <div class="header-account">
+        <nav class="product-nav" aria-label="nosrv products">
+          <a class="active" href="/_platform/ui/" aria-current="page">Platform</a>
+          <a id="studio-link" href="/_platform/studio/" hidden>Studio</a>
+        </nav>
+        <details id="user-menu" class="user-menu" hidden>
+          <summary aria-label="Open user menu">
+            <span id="user-avatar" class="user-avatar" aria-hidden="true"></span>
+          </summary>
+          <div class="user-menu-panel">
+            <div class="user-menu-account">
+              <strong id="current-user"></strong><small id="current-role"></small>
+            </div>
+            <a href="/_platform/ui/?cli-help" role="menuitem">
+              <span>CLI guide</span><small>Develop, deploy, and manage Apps</small>
+            </a>
+            <a href="/_platform/ui/" role="menuitem">
+              <span>Applications</span><small>Return to Platform overview</small>
+            </a>
+            <div id="logout-separator" class="menu-separator"></div>
+            <button id="logout-button" type="button" role="menuitem">Log out</button>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="settings-shell">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/_platform/ui/">Platform</a><span>/</span><span>Settings</span>
+      </nav>
+      <div class="settings-heading">
+        <div>
+          <p class="eyebrow">PLATFORM ADMINISTRATION</p>
+          <h1>Settings</h1>
+        </div>
+        <p>Review Platform status and manage shared access, integrations, and runtime values.</p>
+      </div>
+      <div id="settings-notice" class="page-notice" role="status"></div>
+      <div class="settings-layout">
+        <nav class="settings-nav" aria-label="Settings">
+          <a href="/_platform/ui/settings/status" data-settings-nav="status">
+            <strong>Status</strong><small>Health and configuration</small>
+          </a>
+          <a href="/_platform/ui/settings/access" data-settings-nav="access">
+            <strong>Access</strong><small>App creation policies</small>
+          </a>
+          <a href="/_platform/ui/settings/tools" data-settings-nav="tools">
+            <strong>Tools</strong><small>Shared integrations</small>
+          </a>
+          <a href="/_platform/ui/settings/environment" data-settings-nav="environment">
+            <strong>Environment</strong><small>Shared values and secrets</small>
+          </a>
+          <a href="/_platform/ui/settings/audit" data-settings-nav="audit">
+            <strong>Audit log</strong><small>Administrative changes</small>
+          </a>
+        </nav>
+
+        <div class="settings-content">
+          <section class="settings-page" data-settings-page="status" hidden>
+            <div class="settings-page-head">
+              <p class="eyebrow">PLATFORM STATUS</p>
+              <h2>Status</h2>
+              <p>Current control-plane health and deployment configuration.</p>
+            </div>
+            <div class="settings-card platform-status-card">
+              <div class="settings-card-head">
+                <div>
+                  <h3>Control plane</h3>
+                  <p id="platform-health-detail">Checking database connectivity…</p>
+                </div>
+                <span id="platform-health" class="status-pill status-starting">Checking</span>
+              </div>
+              <dl class="platform-status-details">
+                <div>
+                  <dt>Platform URL</dt>
+                  <dd id="status-platform-url"></dd>
+                </div>
+                <div>
+                  <dt>Authentication</dt>
+                  <dd id="status-auth"></dd>
+                </div>
+                <div>
+                  <dt>Database</dt>
+                  <dd id="status-database"></dd>
+                </div>
+                <div>
+                  <dt>KV</dt>
+                  <dd id="status-kv"></dd>
+                </div>
+                <div>
+                  <dt>Storage</dt>
+                  <dd id="status-storage"></dd>
+                </div>
+                <div>
+                  <dt>Upload limit</dt>
+                  <dd id="status-upload-limit"></dd>
+                </div>
+                <div>
+                  <dt>Studio</dt>
+                  <dd id="status-studio"></dd>
+                </div>
+                <div>
+                  <dt>Linked Apps</dt>
+                  <dd id="status-linked-apps"></dd>
+                </div>
+                <div>
+                  <dt>Unrestricted Apps</dt>
+                  <dd id="status-unrestricted-apps"></dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="settings-page" data-settings-page="access" hidden>
+            <div class="settings-page-head">
+              <p class="eyebrow">PLATFORM ACCESS</p>
+              <h2>Access policies</h2>
+              <p>Grant App creation rights using claims from the configured identity provider.</p>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-head">
+                <div>
+                  <h3>App managers</h3>
+                  <p>Can create Apps and manage Apps they own.</p>
+                </div>
+              </div>
+              <form class="settings-form access-policy-form" data-policy-form="app_manager">
+                <label
+                  >Match<select name="kind">
+                    <option value="email">Verified email</option>
+                    <option value="domain">Verified email domain</option>
+                    <option value="group">OIDC group</option>
+                    <option value="role">OIDC role</option>
+                  </select></label
+                >
+                <label
+                  >Effect<select name="effect">
+                    <option value="allow">Allow</option>
+                    <option value="deny">Deny</option>
+                  </select></label
+                >
+                <label class="settings-form-wide"
+                  >Values<textarea
+                    name="value"
+                    required
+                    rows="3"
+                    placeholder="user@example.com&#10;another@example.com"
+                  ></textarea>
+                </label>
+                <div class="settings-form-actions"><button class="primary">Add policy</button></div>
+              </form>
+              <div class="versions" data-policy-rules="app_manager"></div>
+            </div>
+          </section>
+
+          <section class="settings-page" data-settings-page="tools" hidden>
+            <div class="settings-page-head">
+              <p class="eyebrow">PLATFORM TOOLS</p>
+              <h2>Tools</h2>
+              <p>Connections are managed by the Platform and shared with permitted Apps.</p>
+            </div>
+            <div class="settings-card"><div id="platform-tools" class="versions"></div></div>
+          </section>
+
+          <section class="settings-page" data-settings-page="environment" hidden>
+            <div class="settings-page-head">
+              <p class="eyebrow">PLATFORM RUNTIME</p>
+              <h2>Environment</h2>
+              <p>Every App receives these values. App-specific settings take precedence.</p>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-head">
+                <div>
+                  <h3>Shared environment</h3>
+                  <p>Changes restart running Apps.</p>
+                </div>
+              </div>
+              <form id="shared-env-form" class="settings-form compact-settings-form">
+                <label
+                  >Name<input
+                    name="name"
+                    required
+                    pattern="[A-Z][A-Z0-9_]{0,127}"
+                    autocomplete="off"
+                    placeholder="TZ"
+                /></label>
+                <label>Value<input name="value" required autocomplete="off" /></label>
+                <div class="settings-form-actions"><button class="primary">Save value</button></div>
+              </form>
+              <div id="shared-environment" class="versions"></div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-head">
+                <div>
+                  <h3>Shared secrets</h3>
+                  <p>Encrypted at rest and never displayed after saving.</p>
+                </div>
+              </div>
+              <form id="shared-secret-form" class="settings-form compact-settings-form">
+                <label
+                  >Name<input
+                    name="name"
+                    required
+                    pattern="[A-Z][A-Z0-9_]{0,127}"
+                    autocomplete="off"
+                    placeholder="OPENAI_API_KEY"
+                /></label>
+                <label
+                  >Value<input name="value" type="password" required autocomplete="new-password"
+                /></label>
+                <div class="settings-form-actions">
+                  <button class="primary">Save secret</button>
+                </div>
+              </form>
+              <div id="shared-secrets" class="versions"></div>
+            </div>
+          </section>
+
+          <section class="settings-page" data-settings-page="audit" hidden>
+            <div class="settings-page-head">
+              <p class="eyebrow">PLATFORM ACTIVITY</p>
+              <h2>Audit log</h2>
+              <p>Successful administrative changes across the Platform, newest first.</p>
+            </div>
+            <div class="settings-card">
+              <div id="audit-log" class="resource-list"></div>
+              <div class="audit-load-more">
+                <button id="load-more-audit" type="button" hidden>Load more</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/_platform/ui/settings.js"></script>
+  </body>
+</html>

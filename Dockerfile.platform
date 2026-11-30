@@ -1,0 +1,18 @@
+FROM node:24-slim AS development
+
+WORKDIR /opt/nosrv
+COPY package.json package-lock.json ./
+COPY apps/platform/package.json apps/platform/package.json
+RUN npm ci
+
+COPY apps/platform apps/platform
+COPY deploy/*.yaml deploy/
+COPY tools/dev-oidc.js tools/dev-oidc.js
+
+FROM development AS production
+RUN npm prune --omit=dev
+
+ENV NOSRV_CONFIG=/opt/nosrv/deploy/platform.yaml
+
+EXPOSE 8080
+CMD ["node", "apps/platform/src/server.ts"]

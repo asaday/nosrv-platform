@@ -1,0 +1,22 @@
+services:
+  platform:
+    build:
+      context: .
+      dockerfile: Dockerfile.platform
+    environment:
+      NOSRV_CONFIG: /opt/nosrv/deploy/platform-compose.yaml
+    secrets:
+      - secrets-master-key
+    ports:
+      - "127.0.0.1:${NOSRV_PLATFORM_PORT:-3100}:8080"
+    volumes:
+      - platform-data:/var/lib/nosrv
+    init: true
+    restart: unless-stopped
+
+volumes:
+  platform-data:
+
+secrets:
+  secrets-master-key:
+    file: ./deploy/secrets/local-master-key

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>nosrv Platform</title>
+    <link rel="icon" href="/_platform/ui/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/_platform/ui/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-products">
+        <a class="brand" href="/_platform/ui/" aria-label="nosrv home">
+          <span class="brand-name">nosrv</span>
+          <span class="brand-product">Platform</span>
+        </a>
+      </div>
+      <div class="header-account">
+        <nav class="product-nav" aria-label="nosrv products">
+          <a class="active" href="/_platform/ui/" aria-current="page">Platform</a>
+          <a id="studio-link" href="/_platform/studio/" hidden>Studio</a>
+        </nav>
+        <button id="auth-button">Log in</button>
+        <details id="user-menu" class="user-menu" hidden>
+          <summary aria-label="Open user menu">
+            <span id="user-avatar" class="user-avatar" aria-hidden="true"></span>
+          </summary>
+          <div class="user-menu-panel">
+            <div class="user-menu-account">
+              <strong id="current-user"></strong><small id="current-role"></small>
+            </div>
+            <button id="cli-help-button" type="button" role="menuitem">
+              <span>CLI guide</span><small>Develop, deploy, and manage Apps</small>
+            </button>
+            <a id="platform-settings-link" href="/_platform/ui/settings/" role="menuitem" hidden>
+              <span>Platform settings</span><small>Access, tools, and environment</small>
+            </a>
+            <div id="account-menu-separator" class="menu-separator" hidden></div>
+            <button id="logout-button" type="button" role="menuitem">Log out</button>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main>
+      <section class="toolbar">
+        <h2>Applications</h2>
+      </section>
+
+      <div id="notice" role="status"></div>
+      <section id="apps" class="apps" aria-live="polite"></section>
+    </main>
+
+    <dialog id="cli-help-dialog" class="dialog-panel cli-help-dialog">
+      <div class="dialog-title">
+        <div>
+          <p class="eyebrow">COMMAND LINE</p>
+          <h2>CLI guide</h2>
+          <p class="hint">Develop locally, deploy to this Platform, and operate your Apps.</p>
+        </div>
+        <button type="button" class="icon" data-close-cli-help aria-label="Close">×</button>
+      </div>
+      <div class="cli-guide-grid">
+        <section>
+          <p class="eyebrow">GET STARTED</p>
+          <h3>Create and run an App</h3>
+          <pre id="create-command" class="command"></pre>
+          <h3>Sign in and deploy</h3>
+          <pre id="deploy-command" class="command"></pre>
+          <p class="hint">
+            Login opens this Platform in your browser and saves a personal CLI token. For CI, set
+            <code>NOSRV_PLATFORM_URL</code> and an expiring <code>NOSRV_TOKEN</code> instead.
+          </p>
+        </section>
+        <section>
+          <p class="eyebrow">OPERATE</p>
+          <h3>Inspect and control Apps</h3>
+          <pre id="operate-command" class="command"></pre>
+          <h3>Versions and configuration</h3>
+          <pre id="configure-command" class="command"></pre>
+          <p class="hint">
+            Commands are limited by your Platform and App permissions. Secret values are never
+            returned; pass new values through an interactive prompt or <code>--stdin</code>.
+          </p>
+        </section>
+        <section id="linked-guide" hidden>
+          <p class="eyebrow">LOCAL ITERATION</p>
+          <h3>Register a Linked App</h3>
+          <pre id="link-command" class="command"></pre>
+          <p class="hint">
+            The path is resolved inside the Platform's configured Linked Apps root. Linked Apps are
+            intended for trusted local development only.
+          </p>
+        </section>
+        <section>
+          <p class="eyebrow">THIS PLATFORM</p>
+          <h3>Deployment configuration</h3>
+          <dl class="platform-info">
+            <div>
+              <dt>URL</dt>
+              <dd id="info-url"></dd>
+            </div>
+            <div>
+              <dt>Database</dt>
+              <dd id="info-db"></dd>
+            </div>
+            <div>
+              <dt>KV</dt>
+              <dd id="info-kv"></dd>
+            </div>
+            <div>
+              <dt>Upload limit</dt>
+              <dd id="info-upload-limit"></dd>
+            </div>
+            <div>
+              <dt>Unrestricted Apps</dt>
+              <dd id="info-unrestricted"></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="auth-dialog" class="dialog-panel">
+      <div>
+        <div class="dialog-title">
+          <div>
+            <p class="eyebrow">AUTHENTICATION</p>
+            <h2>Platform login</h2>
+          </div>
+          <button type="button" class="icon" data-close-auth aria-label="Close">×</button>
+        </div>
+        <p id="auth-hint" class="hint">Sign in using the Platform identity provider.</p>
+        <form id="local-setup-form" hidden>
+          <label
+            >Administrator username<input
+              name="username"
+              autocomplete="username"
+              required
+              maxlength="256"
+          /></label>
+          <label
+            >Password<input
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              required
+              maxlength="4096"
+          /></label>
+          <label
+            >Confirm password<input
+              name="passwordConfirmation"
+              type="password"
+              autocomplete="new-password"
+              required
+              maxlength="4096"
+          /></label>
+          <p id="local-setup-error" class="form-error" role="alert"></p>
+          <div class="dialog-actions"><button class="primary">Create administrator</button></div>
+        </form>
+        <form id="local-login-form" hidden>
+          <label
+            >Username<input name="username" autocomplete="username" required maxlength="256"
+          /></label>
+          <label
+            >Password<input
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              maxlength="4096"
+          /></label>
+          <p id="local-login-error" class="form-error" role="alert"></p>
+          <div class="dialog-actions"><button class="primary">Log in</button></div>
+        </form>
+        <div id="oidc-login-actions" class="dialog-actions">
+          <button type="button" id="oidc-login" class="primary">Sign in with OIDC</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/_platform/ui/app.js"></script>
+  </body>
+</html>

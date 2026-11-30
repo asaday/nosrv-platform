@@ -1,0 +1,11 @@
+:8080 {
+  reverse_proxy {
+    dynamic a {
+      name platform
+      port 8080
+      refresh 5s
+    }
+    lb_policy round_robin
+    health_uri /_platform/health
+  }
+}

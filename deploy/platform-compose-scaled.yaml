@@ -1,0 +1,44 @@
+server:
+  host: 0.0.0.0
+  port: 8080
+
+role: all
+hostId: "{hostname}"
+runtimeEndpoint: http://{hostname}:8080
+
+paths:
+  database: /var/lib/nosrv/platform.sqlite
+  data: /var/lib/nosrv/apps
+  artifactCache: /var/cache/nosrv/artifacts
+
+capabilities:
+  kv:
+    backend: redis
+    redisUrl: redis://redis:6379
+  database:
+    backend: postgres
+    postgresUrl: postgres://nosrv:nosrv@postgres:5432/nosrv
+  storage:
+    backend: s3
+    bucket: nosrv-app-data
+
+artifacts:
+  backend: s3
+  bucket: nosrv-artifacts
+
+analytics:
+  enabled: true
+  backend: s3
+  bucket: nosrv-analytics
+  flushIntervalSeconds: 300
+  segmentBytes: 1048576
+  retentionDays: 180
+
+auth:
+  mode: local
+
+secrets:
+  internalSecretFile: /run/secrets/platform-internal-secret
+  masterKeyFile: /run/secrets/secrets-master-key
+
+allowUnrestrictedApps: false

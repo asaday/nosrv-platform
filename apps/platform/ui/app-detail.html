@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>App · nosrv Platform</title>
+    <link rel="icon" href="/_platform/ui/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/_platform/ui/style.css" />
+  </head>
+  <body class="detail-page">
+    <header class="site-header">
+      <div class="header-products">
+        <a class="brand" href="/_platform/ui/" aria-label="nosrv home">
+          <span class="brand-name">nosrv</span>
+          <span class="brand-product">Platform</span>
+        </a>
+      </div>
+      <div class="header-account">
+        <nav class="product-nav" aria-label="nosrv products">
+          <a class="active" href="/_platform/ui/" aria-current="page">Platform</a>
+          <a id="studio-link" href="/_platform/studio/" hidden>Studio</a>
+        </nav>
+        <details id="user-menu" class="user-menu" hidden>
+          <summary aria-label="Open user menu">
+            <span id="user-avatar" class="user-avatar" aria-hidden="true"></span>
+          </summary>
+          <div class="user-menu-panel">
+            <div class="user-menu-account">
+              <strong id="current-user"></strong><small id="current-role"></small>
+            </div>
+            <a href="/_platform/ui/?cli-help" role="menuitem">
+              <span>CLI guide</span><small>Develop, deploy, and manage Apps</small>
+            </a>
+            <a id="platform-settings-link" href="/_platform/ui/settings/" role="menuitem" hidden>
+              <span>Platform settings</span><small>Access, tools, and environment</small>
+            </a>
+            <div id="settings-separator" class="menu-separator" hidden></div>
+            <button id="logout-button" type="button" role="menuitem">Log out</button>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="app-detail-shell">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/_platform/ui/">Applications</a><span aria-hidden="true">/</span
+        ><span id="breadcrumb-name" aria-current="page">App</span>
+      </nav>
+
+      <div
+        id="page-notice"
+        class="page-notice"
+        role="status"
+        aria-live="polite"
+        tabindex="-1"
+        hidden
+      >
+        <span id="page-notice-message"></span>
+        <button id="dismiss-notice" type="button" aria-label="Dismiss notification">×</button>
+      </div>
+      <div id="detail-loading" class="detail-loading" aria-busy="true">
+        <span class="spinner" aria-hidden="true"></span>Loading application…
+      </div>
+
+      <div id="detail-content" hidden>
+        <section class="detail-hero" aria-labelledby="app-title">
+          <div class="detail-identity">
+            <div id="app-icon" class="app-icon app-icon-large"></div>
+            <div>
+              <div class="detail-title-row">
+                <h1 id="app-title"></h1>
+                <span id="app-state" class="status-pill"></span>
+              </div>
+              <p id="app-description" class="detail-description"></p>
+              <div class="detail-route-row">
+                <a id="app-route" target="_blank" rel="noopener"></a>
+                <span class="muted">Opens in a new tab</span>
+              </div>
+            </div>
+          </div>
+          <div id="lifecycle-actions" class="hero-actions"></div>
+        </section>
+
+        <div class="app-detail-layout">
+          <nav class="app-detail-nav" aria-label="App management">
+            <a href="#overview" data-app-nav="overview">
+              <strong>Overview</strong><small>Identity and runtime status</small>
+            </a>
+            <a id="access-nav" href="#access" data-app-nav="access">
+              <strong>Access</strong><small>Visibility and audience</small>
+            </a>
+            <a id="members-nav" href="#members" data-app-nav="members">
+              <strong>Members</strong><small>Owners and editors</small>
+            </a>
+            <a href="#configuration" data-app-nav="configuration">
+              <strong>Configuration</strong><small>Environment and secrets</small>
+            </a>
+            <a href="#logs" data-app-nav="logs">
+              <strong>Observability</strong><small>Analytics and runtime log</small>
+            </a>
+            <a id="deployments-nav" href="#deployments" data-app-nav="deployments">
+              <strong>Deployments</strong><small>Versions and activation</small>
+            </a>
+            <a href="#activity" data-app-nav="activity">
+              <strong>Activity</strong><small>Administrative changes</small>
+            </a>
+            <a
+              id="danger-zone-nav"
+              class="app-detail-nav-danger"
+              href="#danger-zone"
+              data-app-nav="danger-zone"
+            >
+              <strong>Danger zone</strong><small>Delete this App</small>
+            </a>
+          </nav>
+
+          <div class="detail-primary">
+            <section id="overview" class="detail-panel" data-app-page="overview" hidden>
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">APPLICATION</p>
+                  <h2>Overview</h2>
+                </div>
+              </div>
+              <dl id="overview-list" class="app-detail-list overview-grid"></dl>
+              <div id="permission-callout" class="permission-callout" hidden></div>
+            </section>
+
+            <section id="access" class="detail-panel" data-app-page="access" hidden>
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">AUDIENCE</p>
+                  <h2>Access</h2>
+                  <p>Control who can discover and open this App.</p>
+                </div>
+              </div>
+              <div id="access-unavailable" class="empty-compact" hidden>
+                Access policies require OIDC authentication.
+              </div>
+              <div id="access-content">
+                <label class="visibility-field"
+                  >Visibility<select id="app-visibility">
+                    <option value="private">Private — members only</option>
+                    <option value="published">Published — everyone signed in</option>
+                    <option value="restricted">Restricted — selected audience</option>
+                  </select></label
+                >
+                <div id="viewer-section">
+                  <div class="subsection-heading">
+                    <h3>Restricted audience</h3>
+                    <p>Match verified emails, domains, OIDC groups, or roles.</p>
+                  </div>
+                  <form id="viewer-form" class="access-policy-form detail-viewer-form">
+                    <label
+                      >Match<select name="kind">
+                        <option value="email">Verified email</option>
+                        <option value="domain">Verified email domain</option>
+                        <option value="group">OIDC group</option>
+                        <option value="role">OIDC role</option>
+                      </select></label
+                    >
+                    <label
+                      >Values<textarea
+                        name="value"
+                        required
+                        rows="3"
+                        placeholder="user@example.com&#10;another@example.com"
+                      ></textarea>
+                    </label>
+                    <button>Add viewer</button>
+                  </form>
+                  <div id="viewer-rules" class="resource-list"></div>
+                </div>
+              </div>
+            </section>
+
+            <section id="members" class="detail-panel" data-app-page="members" hidden>
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">COLLABORATORS</p>
+                  <h2>Members</h2>
+                  <p>Owners govern the App. Editors maintain its configuration and operation.</p>
+                </div>
+              </div>
+              <div class="member-groups">
+                <section class="member-group">
+                  <div class="subsection-heading">
+                    <h3>Owners</h3>
+                    <p>Can manage members and permanently delete the App.</p>
+                  </div>
+                  <form class="member-add-form" data-member-role="owner">
+                    <label
+                      >Verified email<input
+                        name="email"
+                        type="email"
+                        required
+                        autocomplete="off"
+                        placeholder="owner@example.com"
+                    /></label>
+                    <button>Add owner</button>
+                  </form>
+                  <div id="owners" class="resource-list"></div>
+                </section>
+                <section class="member-group">
+                  <div class="subsection-heading">
+                    <h3>Editors</h3>
+                    <p>Can manage configuration and operate the App.</p>
+                  </div>
+                  <form class="member-add-form" data-member-role="editor">
+                    <label
+                      >Verified email<input
+                        name="email"
+                        type="email"
+                        required
+                        autocomplete="off"
+                        placeholder="editor@example.com"
+                    /></label>
+                    <button>Add editor</button>
+                  </form>
+                  <div id="editors" class="resource-list"></div>
+                </section>
+              </div>
+            </section>
+
+            <section id="configuration" class="detail-panel" data-app-page="configuration" hidden>
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">RUNTIME INPUTS</p>
+                  <h2>Configuration</h2>
+                </div>
+              </div>
+              <h3>Environment</h3>
+              <div id="environment" class="key-list"></div>
+              <div class="subsection-heading">
+                <h3>Secrets</h3>
+                <p>
+                  Values are encrypted and never displayed after saving. Changes restart a running
+                  App.
+                </p>
+              </div>
+              <form id="secret-form" class="secret-form detail-secret-form">
+                <label
+                  >Secret name<input
+                    name="name"
+                    required
+                    pattern="[A-Z][A-Z0-9_]{0,127}"
+                    autocomplete="off"
+                    placeholder="API_TOKEN"
+                /></label>
+                <label
+                  >Secret value<input
+                    name="value"
+                    type="password"
+                    required
+                    autocomplete="new-password"
+                /></label>
+                <button class="primary">Save secret</button>
+              </form>
+              <div id="secrets" class="resource-list"></div>
+            </section>
+
+            <section id="logs" class="detail-panel logs-panel" data-app-page="logs" hidden>
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">OBSERVABILITY</p>
+                  <h2>Observability</h2>
+                  <p>Request analytics are calculated from retained access logs when requested.</p>
+                </div>
+                <div class="analytics-controls">
+                  <label
+                    >Range<select id="analytics-range">
+                      <option value="1">24 hours</option>
+                      <option value="7">7 days</option>
+                      <option value="30">30 days</option>
+                      <option value="180">180 days</option>
+                    </select></label
+                  >
+                  <button id="refresh-analytics" type="button">Refresh analytics</button>
+                </div>
+              </div>
+              <section
+                id="analytics-block"
+                class="observability-block"
+                aria-labelledby="analytics-title"
+              >
+                <div class="subsection-heading observability-heading">
+                  <h3 id="analytics-title">Access analytics</h3>
+                  <p id="analytics-meta">Loading analytics…</p>
+                </div>
+                <div id="analytics-summary" class="analytics-summary"></div>
+                <div id="analytics-chart" class="analytics-chart"></div>
+                <div class="subsection-heading">
+                  <h3>Users</h3>
+                  <p>Top principals by request count.</p>
+                </div>
+                <div id="analytics-users" class="resource-list"></div>
+              </section>
+              <section class="observability-block" aria-labelledby="runtime-log-title">
+                <div class="subsection-heading observability-heading">
+                  <h3 id="runtime-log-title">Runtime log</h3>
+                  <p id="logs-meta" class="hint"></p>
+                </div>
+                <button id="refresh-logs" type="button">Refresh log</button>
+                <pre id="detail-logs" tabindex="0">Loading logs…</pre>
+              </section>
+            </section>
+
+            <section id="deployments" class="detail-panel" data-app-page="deployments" hidden>
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">RELEASES</p>
+                  <h2>Deployments</h2>
+                </div>
+              </div>
+              <div id="versions" class="resource-list"></div>
+            </section>
+
+            <section id="activity" class="detail-panel" data-app-page="activity" hidden>
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">APP ACTIVITY</p>
+                  <h2>Activity</h2>
+                  <p>Successful administrative changes to this App, newest first.</p>
+                </div>
+              </div>
+              <div id="app-audit-log" class="resource-list"></div>
+              <div class="audit-load-more">
+                <button id="load-more-app-audit" type="button" hidden>Load more</button>
+              </div>
+            </section>
+
+            <section
+              id="danger-zone"
+              class="detail-panel danger-zone"
+              data-app-page="danger-zone"
+              hidden
+            >
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">IRREVERSIBLE</p>
+                  <h2>Danger zone</h2>
+                </div>
+              </div>
+              <div class="danger-row">
+                <div>
+                  <strong>Delete this App</strong>
+                  <p>Removes the App from the Platform. This action cannot be undone.</p>
+                </div>
+                <button id="delete-app" class="danger">Delete App</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <dialog id="confirm-dialog" class="confirm-dialog">
+      <form method="dialog">
+        <p class="eyebrow">PLEASE CONFIRM</p>
+        <h2 id="confirm-title">Confirm action</h2>
+        <p id="confirm-message"></p>
+        <div class="dialog-actions">
+          <button value="cancel">Cancel</button
+          ><button id="confirm-action" value="confirm">Confirm</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/_platform/ui/app-detail.js"></script>
+  </body>
+</html>

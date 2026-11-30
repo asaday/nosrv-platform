@@ -1,0 +1,124 @@
+name: nosrv-scaled
+
+x-platform-environment: &platform-environment
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-nosrv}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-nosrv-development-only}
+  AWS_REGION: ${AWS_REGION:-us-east-1}
+  AWS_ENDPOINT_URL: http://minio:9000
+  AWS_S3_FORCE_PATH_STYLE: "true"
+
+services:
+  gateway:
+    image: caddy:2-alpine
+    volumes:
+      - ./deploy/Caddyfile.scaled:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:${NOSRV_PLATFORM_PORT:-3100}:8080"
+    depends_on:
+      platform:
+        condition: service_healthy
+    restart: unless-stopped
+
+  platform:
+    build:
+      context: .
+      dockerfile: Dockerfile.platform
+    environment:
+      <<: *platform-environment
+      NOSRV_CONFIG: /opt/nosrv/deploy/platform-compose-scaled.yaml
+    secrets:
+      - platform-internal-secret
+      - secrets-master-key
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/_platform/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    init: true
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: nosrv
+      POSTGRES_USER: nosrv
+      POSTGRES_PASSWORD: nosrv
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nosrv -d nosrv"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-nosrv}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-nosrv-development-only}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "127.0.0.1:9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-nosrv}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-nosrv-development-only}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}"
+        mc mb --ignore-existing local/nosrv-app-data
+        mc mb --ignore-existing local/nosrv-artifacts
+        mc mb --ignore-existing local/nosrv-analytics
+    restart: "no"
+
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:
+
+secrets:
+  platform-internal-secret:
+    file: ./deploy/secrets/local-internal-secret
+  secrets-master-key:
+    file: ./deploy/secrets/local-master-key

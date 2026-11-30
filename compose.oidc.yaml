@@ -1,0 +1,37 @@
+services:
+  oidc:
+    build:
+      context: .
+      dockerfile: Dockerfile.platform
+      target: development
+    command: ["node", "tools/dev-oidc.js"]
+    ports:
+      - "127.0.0.1:9009:9009"
+    networks:
+      default:
+        aliases:
+          - oidc.localhost
+
+  platform:
+    build:
+      context: .
+      dockerfile: Dockerfile.platform
+    environment:
+      NOSRV_CONFIG: /opt/nosrv/deploy/platform-compose-oidc.yaml
+    secrets:
+      - secrets-master-key
+    ports:
+      - "127.0.0.1:3100:8080"
+    volumes:
+      - platform-data:/var/lib/nosrv
+    init: true
+    restart: unless-stopped
+    depends_on:
+      - oidc
+
+volumes:
+  platform-data:
+
+secrets:
+  secrets-master-key:
+    file: ./deploy/secrets/local-master-key

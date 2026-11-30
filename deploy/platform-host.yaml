@@ -1,0 +1,35 @@
+server:
+  host: 127.0.0.1
+  port: 3101
+  publicUrl: http://localhost:3101
+
+paths:
+  database: .nosrv/host/platform.sqlite
+  data: .nosrv/host/apps
+  artifactCache: .nosrv/host/artifact-cache
+
+capabilities:
+  kv:
+    backend: sqlite
+  database:
+    backend: sqlite
+  storage:
+    backend: filesystem
+
+artifacts:
+  backend: filesystem
+  filesystemRoot: .nosrv/host/artifacts
+
+analytics:
+  enabled: true
+  backend: filesystem
+  filesystemRoot: .nosrv/host/analytics
+  retentionDays: 180
+
+secrets:
+  masterKeyFile: deploy/secrets/local-master-key
+
+allowUnrestrictedApps: true
+
+auth:
+  mode: local

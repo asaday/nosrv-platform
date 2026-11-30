@@ -1,0 +1,37 @@
+server:
+  host: 0.0.0.0
+  port: 8080
+  publicUrl: http://localhost:3100
+
+paths:
+  database: /var/lib/nosrv/platform.sqlite
+  data: /var/lib/nosrv/apps
+  artifactCache: /var/cache/nosrv/artifacts
+
+capabilities:
+  kv:
+    backend: sqlite
+  database:
+    backend: sqlite
+  storage:
+    backend: filesystem
+
+artifacts:
+  backend: filesystem
+  filesystemRoot: /var/lib/nosrv/artifacts
+
+secrets:
+  masterKeyFile: /run/secrets/secrets-master-key
+
+allowUnrestrictedApps: true
+
+auth:
+  mode: oidc
+  issuer: http://oidc.localhost:9009
+  clientId: nosrv-platform
+  clientSecret: nosrv-development-only
+  adminEmails:
+    - admin@example.test
+    - admin2@example.test
+  providerName: Organization account
+  allowHttpIssuer: true

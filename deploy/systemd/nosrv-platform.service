@@ -1,0 +1,29 @@
+[Unit]
+Description=nosrv self-hosted application platform
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=nosrv
+Group=nosrv
+WorkingDirectory=/opt/nosrv
+Environment=NOSRV_CONFIG=/etc/nosrv/platform.yaml
+ExecStart=/usr/bin/node apps/platform/src/server.ts
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+KillMode=mixed
+StateDirectory=nosrv
+StateDirectoryMode=0750
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/nosrv
+RestrictSUIDSGID=true
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

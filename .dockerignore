@@ -1,0 +1,9 @@
+.git
+.nosrv
+node_modules
+.env
+.env.*
+deploy/secrets
+examples/*/node_modules
+examples/*/dist
+npm-debug.log

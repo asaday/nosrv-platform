@@ -1,0 +1,63 @@
+server:
+  host: 0.0.0.0
+  port: 8080
+
+paths:
+  database: /var/lib/nosrv/platform.sqlite
+  data: /var/lib/nosrv/apps
+  artifactCache: /var/cache/nosrv/artifacts
+  cli: /opt/nosrv/node_modules/nosrv/bin/nosrv.js
+  # apps: /srv/nosrv-apps
+
+capabilities:
+  kv:
+    backend: sqlite
+  database:
+    backend: sqlite
+  storage:
+    backend: filesystem
+
+artifacts:
+  backend: filesystem
+  filesystemRoot: /var/lib/nosrv/artifacts
+
+# Request records are buffered, compressed, and retained separately from App data.
+analytics:
+  enabled: true
+  backend: filesystem
+  filesystemRoot: /var/lib/nosrv/analytics
+  flushIntervalSeconds: 300
+  segmentBytes: 1048576
+  retentionDays: 180
+
+# On first startup, create the local administrator in the management UI.
+auth:
+  mode: local
+# For a trusted, network-isolated installation without login:
+# auth:
+#   mode: none
+# For an external identity provider:
+# auth:
+#   mode: oidc
+#   issuer: https://accounts.example.com
+#   clientId: nosrv-platform
+#   clientSecret: development-only-secret
+#   # Use clientSecretFile instead of clientSecret for production:
+#   clientSecretFile: /etc/nosrv/secrets/oidc-client-secret
+#   adminEmails:
+#     - owner@example.com
+#     - operations@example.com
+#   providerName: Company account
+# server.publicUrl: https://nosrv.example.com
+
+# To connect a separately installed Studio, create one shared token file and uncomment:
+# studio:
+#   url: http://127.0.0.1:3200
+#   tokenFile: /etc/nosrv/secrets/studio-token
+
+# Runtime secrets stay outside this file. Uncomment the paths that are needed.
+# secrets:
+#   internalSecretFile: /etc/nosrv/secrets/internal-secret
+#   masterKeyFile: /etc/nosrv/secrets/master-key
+
+allowUnrestrictedApps: false
